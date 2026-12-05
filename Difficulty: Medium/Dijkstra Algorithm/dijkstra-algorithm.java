@@ -1,60 +1,51 @@
 class Solution {
     public class Pair implements Comparable<Pair>{
         int node;
-        int wt;
-        Pair(int node,int wt){
+        int dis;
+        Pair(int node,int dis){
             this.node=node;
-            this.wt=wt;
+            this.dis=dis;
         }
         public int compareTo(Pair p){
-            return this.wt-p.wt;
+            return this.dis-p.dis;
         }
     }
-    public ArrayList<Integer> dijkstra(int V, int[][] edges, int src) {
+    public ArrayList<Integer> dijkstra(ArrayList<ArrayList<ArrayList<Integer>>> adj,
+                                       int src) {
         // code here
-        ArrayList<Integer> ans=new ArrayList<>();
+        int n=adj.size();
         
-        for(int i=0;i<V;i++){
-            ans.add(Integer.MAX_VALUE);
-        }
+        int[] arr=new int[n];
+        Arrays.fill(arr,Integer.MAX_VALUE);
+        arr[src]=0;
         
-        List<List<Pair>> adj=new ArrayList<>();
-        
-        
-        for(int i=0;i<V;i++){
-            adj.add(new ArrayList<>());
-        }
-        
-        for(int i=0;i<edges.length;i++){
-            int a=edges[i][0];
-            int b=edges[i][1];
-            int wt=edges[i][2];
-            adj.get(a).add(new Pair(b,wt));
-            adj.get(b).add(new Pair(a,wt));
-        }
-        
-        
-       ans.set(src,0);
-        
-        PriorityQueue<Pair>pq=new PriorityQueue<>();
+        PriorityQueue<Pair> pq=new PriorityQueue<>();
         
         pq.add(new Pair(src,0));
         
         while(!pq.isEmpty()){
-            Pair top=pq.remove();
-            int node=top.node;
-            int wt=top.wt;
-            if(wt>ans.get(node)) continue;
-            for(Pair p:adj.get(node)){
-                int totalWt=wt+p.wt;
-                if(totalWt<ans.get(p.node)){
-                    ans.set(p.node,totalWt);
-                    pq.add(new Pair(p.node,totalWt));
+            Pair front=pq.remove();
+            int node=front.node;
+            int dis=front.dis;
+            
+            if(dis>arr[node]) continue;
+            
+            
+                for(ArrayList<Integer> temp:adj.get(node)){
+                    int total=dis+temp.get(1);
+                    if(arr[temp.get(0)]>total){
+                        pq.add(new Pair(temp.get(0),total));
+                        arr[temp.get(0)]=total;
+                    }
                 }
-            }
             
         }
-        return ans;
+        ArrayList<Integer> ans=new ArrayList<>();
         
+        for(int i=0;i<n;i++){
+            ans.add(arr[i]);
+        }
+        
+        return ans;
     }
 }
